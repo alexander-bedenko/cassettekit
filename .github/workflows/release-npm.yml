@@ -1,0 +1,29 @@
+name: Release npm
+
+# Publishing a GitHub release tagged js-v* publishes js/ to npm through
+# Trusted Publishing (OIDC): no npm token is stored anywhere.
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    if: startsWith(github.event.release.tag_name, 'js-v')
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - run: npm ci
+      - run: npm test
+      - run: cp ../LICENSE .
+      - run: npm publish --provenance --access public

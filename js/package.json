@@ -1,0 +1,82 @@
+{
+  "name": "cassettekit",
+  "version": "0.1.0",
+  "description": "Record and replay LLM, MCP and tool calls: fast, free, deterministic tests for AI agents (vitest).",
+  "keywords": [
+    "llm",
+    "ai-agents",
+    "testing",
+    "vitest",
+    "vcr",
+    "cassette",
+    "anthropic",
+    "openai",
+    "mcp"
+  ],
+  "license": "MIT",
+  "author": "Alexander Bedenko",
+  "homepage": "https://github.com/alexander-bedenko/cassettekit/tree/main/js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexander-bedenko/cassettekit.git",
+    "directory": "js"
+  },
+  "bugs": "https://github.com/alexander-bedenko/cassettekit/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.ts",
+      "import": "./dist/vitest.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js"
+    },
+    "./setup": {
+      "types": "./dist/setup.d.ts",
+      "import": "./dist/setup.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "yaml": "^2.4.0"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": ">=1.10",
+    "vitest": ">=1"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@types/node": "^26.6.12",
+    "openai": "^7.77.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

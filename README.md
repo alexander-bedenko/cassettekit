@@ -29,6 +29,9 @@ pip install cassettekit
 
 The pytest plugin loads by itself.
 
+Writing agents in TypeScript? The same library exists for **vitest**:
+`npm install -D cassettekit`, see [js/README.md](js/README.md).
+
 ## What it records
 
 * **Any LLM SDK built on httpx or httpx2**: Anthropic, OpenAI, Mistral, Groq,
@@ -150,6 +153,6 @@ shows exactly how the agent's behaviour changed. Add your own with
 ## Roadmap
 
 * Adapters for the Anthropic and OpenAI Agents SDKs, and MCP SDK v1.
-* `vitest` / `jest` package for TypeScript agents (same cassette format).
+* A `jest` integration for the [TypeScript package](js/README.md).
 * `cassettekit diff`: compare an agent's behaviour between two cassettes or
   two model versions.
