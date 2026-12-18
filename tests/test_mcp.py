@@ -12,8 +12,8 @@ from mcp import Client, StdioServerParameters, stdio_client  # noqa: E402
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 from mcp.shared.exceptions import MCPError  # noqa: E402
 
-import llmcassette  # noqa: E402
-from llmcassette import CassetteMismatchError, cassette  # noqa: E402
+import cassettekit  # noqa: E402
+from cassettekit import CassetteMismatchError, cassette  # noqa: E402
 
 calls: list = []
 
@@ -111,13 +111,13 @@ def test_stdio_server_is_not_started_on_replay(tmp_path):
 
     async def run(params, mode=None):
         async with cassette(path, record_mode=mode):
-            async with Client(llmcassette.mcp.transport(stdio_client(params))) as client:
+            async with Client(cassettekit.mcp.transport(stdio_client(params))) as client:
                 result = await client.call_tool("forecast", {"city": "Oslo"})
                 return result.content[0].text
 
     live = asyncio.run(run(StdioServerParameters(command=sys.executable, args=[str(script)])))
     # A command that does not exist: replay must not try to start it.
-    missing = StdioServerParameters(command="llmcassette-no-such-server")
+    missing = StdioServerParameters(command="cassettekit-no-such-server")
     replayed = asyncio.run(run(missing, mode="none"))
     assert live == replayed == "sunny in Oslo"
 
@@ -128,7 +128,7 @@ def test_transport_is_live_without_cassette(tmp_path):
 
     async def run():
         params = StdioServerParameters(command=sys.executable, args=[str(script)])
-        async with Client(llmcassette.mcp.transport(stdio_client(params))) as client:
+        async with Client(cassettekit.mcp.transport(stdio_client(params))) as client:
             return (await client.call_tool("forecast", {"city": "Rome"})).content[0].text
 
     assert asyncio.run(run()) == "sunny in Rome"

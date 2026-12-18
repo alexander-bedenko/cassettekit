@@ -1,7 +1,7 @@
-# llmcassette
+# cassettekit
 
-[![CI](https://github.com/alexander-bedenko/llmcassette/actions/workflows/ci.yml/badge.svg)](https://github.com/alexander-bedenko/llmcassette/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/llmcassette)](https://pypi.org/project/llmcassette/)
+[![CI](https://github.com/alexander-bedenko/cassettekit/actions/workflows/ci.yml/badge.svg)](https://github.com/alexander-bedenko/cassettekit/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/cassettekit)](https://pypi.org/project/cassettekit/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Record and replay LLM and tool calls, so agent tests run **offline, instantly,
@@ -24,7 +24,7 @@ cassette; in CI the tests pass for forks too.
 ## Install
 
 ```bash
-pip install llmcassette
+pip install cassettekit
 ```
 
 The pytest plugin loads by itself.
@@ -35,13 +35,13 @@ The pytest plugin loads by itself.
   LangChain on top of them, and so on. Sync, async and streaming (SSE) responses.
 * **MCP servers**, through the official `mcp` SDK (v2): every request a
   `ClientSession` or `mcp.Client` sends, over any transport.
-* **Your own tools**, with `@llmcassette.tool`: database lookups, payments,
+* **Your own tools**, with `@cassettekit.tool`: database lookups, payments,
   anything with side effects. On replay the function is not run at all.
 
 ```python
-import llmcassette
+import cassettekit
 
-@llmcassette.tool
+@cassettekit.tool
 def issue_refund(order_id: str, amount: float = 10.0) -> dict:
     return payments.refund(order_id, amount)   # runs only while recording
 ```
@@ -52,7 +52,7 @@ are recorded and re-raised. Results must be JSON-like, or give `dump`/`load`:
 ```python
 import dataclasses
 
-@llmcassette.tool(dump=dataclasses.asdict, load=lambda d: Order(**d))
+@cassettekit.tool(dump=dataclasses.asdict, load=lambda d: Order(**d))
 async def fetch_order(order_id: str) -> Order: ...
 ```
 
@@ -60,11 +60,11 @@ async def fetch_order(order_id: str) -> Order: ...
 
 Nothing to configure: any MCP client used inside a cassette is recorded,
 including the handshake, `tools/list`, `tools/call`, resources and prompts.
-Wrap the transport with `llmcassette.mcp.transport` and replay runs won't
+Wrap the transport with `cassettekit.mcp.transport` and replay runs won't
 even start the server, so CI needs neither its binary nor its credentials:
 
 ```python
-import llmcassette
+import cassettekit
 from mcp import Client, StdioServerParameters, stdio_client
 
 params = StdioServerParameters(command="uvx", args=["my-mcp-server"])
@@ -72,13 +72,13 @@ params = StdioServerParameters(command="uvx", args=["my-mcp-server"])
 @pytest.mark.anyio          # or pytest-asyncio
 @pytest.mark.cassette
 async def test_agent_uses_mcp():
-    async with Client(llmcassette.mcp.transport(stdio_client(params))) as client:
+    async with Client(cassettekit.mcp.transport(stdio_client(params))) as client:
         result = await client.call_tool("forecast", {"city": "Oslo"})
 ```
 
 Calls are matched on server name, method and params (`_meta` is ignored, so
 upgrading the SDK keeps cassettes valid). MCP errors are recorded and
-re-raised as `MCPError`. Install with `pip install "llmcassette[mcp]"`.
+re-raised as `MCPError`. Install with `pip install "cassettekit[mcp]"`.
 
 ## Three ways to use it
 
@@ -91,7 +91,7 @@ def test_b(cassette):                                   # fixture
     agent.run("...")
     assert cassette.played == 3
 
-with llmcassette.cassette("refund.yaml"):             # anywhere, also `async with`
+with cassettekit.cassette("refund.yaml"):             # anywhere, also `async with`
     agent.run("...")
 ```
 
@@ -105,7 +105,7 @@ with llmcassette.cassette("refund.yaml"):             # anywhere, also `async wi
 | `new_episodes` | yes | what doesn't match; keeps everything | adding calls |
 | `all` | no | everything, overwrites | refreshing against a new model |
 
-Pick one with `pytest --record-mode=update` or `LLMCASSETTE_RECORD_MODE=update`
+Pick one with `pytest --record-mode=update` or `CASSETTEKIT_RECORD_MODE=update`
 (these win over the value in code).
 
 ## When the prompt changes
@@ -114,7 +114,7 @@ A request with no recording fails at once, with a diff against the closest
 recording, instead of silently calling the API:
 
 ```
-llmcassette: no recording matches this http call in tests/cassettes/refund.yaml
+cassettekit: no recording matches this http call in tests/cassettes/refund.yaml
 
 Closest recording differs:
   @@ -6,3 +6,3 @@
@@ -151,5 +151,5 @@ shows exactly how the agent's behaviour changed. Add your own with
 
 * Adapters for the Anthropic and OpenAI Agents SDKs, and MCP SDK v1.
 * `vitest` / `jest` package for TypeScript agents (same cassette format).
-* `llmcassette diff`: compare an agent's behaviour between two cassettes or
+* `cassettekit diff`: compare an agent's behaviour between two cassettes or
   two model versions.

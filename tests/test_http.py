@@ -8,7 +8,7 @@ import anthropic
 import openai
 import pytest
 
-from llmcassette import CassetteMismatchError, cassette
+from cassettekit import CassetteMismatchError, cassette
 from conftest import SECRET_KEY
 
 MODEL = "claude-test"
@@ -155,7 +155,7 @@ def test_env_override_wins_over_code(tmp_path, llm_server, claude, monkeypatch):
     path = tmp_path / "env.yaml"
     with cassette(path):
         ask(claude, "hello")
-    monkeypatch.setenv("LLMCASSETTE_RECORD_MODE", "all")
+    monkeypatch.setenv("CASSETTEKIT_RECORD_MODE", "all")
     with cassette(path, record_mode="none"):
         assert ask(claude, "hello") == "answer #2"
 

@@ -1,6 +1,6 @@
 """Record and replay the agent's tools (database lookups, MCP calls, side effects).
 
-    @llmcassette.tool
+    @cassettekit.tool
     def issue_refund(order_id: str, amount: float) -> dict: ...
 
 Outside a cassette the function just runs. Inside one, a call with the same

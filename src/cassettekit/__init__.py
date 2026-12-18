@@ -1,4 +1,4 @@
-"""llmcassette: record and replay LLM and tool calls for agent tests."""
+"""cassettekit: record and replay LLM and tool calls for agent tests."""
 
 from ._core import Cassette, cassette, current
 from .errors import CassetteError, CassetteMismatchError, RecordedToolError

@@ -124,4 +124,4 @@ def llm_server(_server):
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
     monkeypatch.delenv("CI", raising=False)
-    monkeypatch.delenv("LLMCASSETTE_RECORD_MODE", raising=False)
+    monkeypatch.delenv("CASSETTEKIT_RECORD_MODE", raising=False)

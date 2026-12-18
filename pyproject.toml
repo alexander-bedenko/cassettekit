@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "llmcassette"
+name = "cassettekit"
 version = "0.1.0"
 description = "Record and replay LLM and tool calls: fast, free, deterministic tests for AI agents."
 readme = "README.md"
@@ -27,14 +27,14 @@ mcp = ["mcp>=2"]
 dev = ["pytest>=7", "anthropic", "openai", "httpx", "mcp>=2"]
 
 [project.urls]
-Homepage = "https://github.com/alexander-bedenko/llmcassette"
-Issues = "https://github.com/alexander-bedenko/llmcassette/issues"
+Homepage = "https://github.com/alexander-bedenko/cassettekit"
+Issues = "https://github.com/alexander-bedenko/cassettekit/issues"
 
 [project.entry-points.pytest11]
-llmcassette = "llmcassette.pytest_plugin"
+cassettekit = "cassettekit.pytest_plugin"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/llmcassette"]
+packages = ["src/cassettekit"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

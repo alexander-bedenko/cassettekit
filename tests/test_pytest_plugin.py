@@ -2,11 +2,11 @@ from __future__ import annotations
 
 INNER = """
 import pytest
-import llmcassette
+import cassettekit
 
 calls = []
 
-@llmcassette.tool
+@cassettekit.tool
 def search(q):
     calls.append(q)
     return {{"hits": [q.upper()]}}
@@ -42,7 +42,7 @@ def test_records_then_replays(pytester):
     write(pytester)
     first = pytester.runpytest()
     first.assert_outcomes(passed=6)
-    first.stdout.fnmatch_lines(["*llmcassette: 5 cassette(s) written*"])
+    first.stdout.fnmatch_lines(["*cassettekit: 5 cassette(s) written*"])
 
     root = pytester.path
     assert (root / "cassettes" / "test_agent" / "test_marker.yaml").exists()
@@ -61,7 +61,7 @@ def test_changed_call_fails_in_replay_mode(pytester):
     write(pytester, query="changed")
     result = pytester.runpytest("--record-mode=none")
     result.assert_outcomes(passed=5, failed=1)
-    result.stdout.fnmatch_lines(["*CassetteMismatchError: llmcassette: no recording matches this tool call*"])
+    result.stdout.fnmatch_lines(["*CassetteMismatchError: cassettekit: no recording matches this tool call*"])
     assert "error" not in result.parseoutcomes()  # no second error at teardown
 
 
@@ -77,9 +77,9 @@ def test_update_mode_fixes_it(pytester):
 
 def test_swallowed_mismatch_fails_at_teardown(pytester):
     pytester.makepyfile(test_swallow="""
-import pytest, llmcassette
+import pytest, cassettekit
 
-@llmcassette.tool
+@cassettekit.tool
 def t(x):
     return x
 

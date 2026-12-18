@@ -4,7 +4,7 @@ import enum
 import os
 from typing import Optional, Union
 
-ENV_VAR = "LLMCASSETTE_RECORD_MODE"
+ENV_VAR = "CASSETTEKIT_RECORD_MODE"
 
 
 class RecordMode(str, enum.Enum):

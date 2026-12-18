@@ -35,21 +35,21 @@ class _RecordingDispatcher:
     """Delegates everything to the real dispatcher except ``send_raw_request``."""
 
     def __init__(self, session: Any, inner: Any):
-        self._llmcassette_session = session
-        self._llmcassette_inner = inner
+        self._cassettekit_session = session
+        self._cassettekit_inner = inner
 
     def __getattr__(self, name: str) -> Any:
-        return getattr(self._llmcassette_inner, name)
+        return getattr(self._cassettekit_inner, name)
 
     async def send_raw_request(self, method: str, params: Any, opts: Any = None) -> Any:
-        inner = self._llmcassette_inner
+        inner = self._cassettekit_inner
         cas = _cassette.current()
         if cas is None:
             return await inner.send_raw_request(method, params, opts)
 
         call = {
             "kind": "mcp",
-            "server": _server_name(self._llmcassette_session),
+            "server": _server_name(self._cassettekit_session),
             "method": method,
             "params": copy.deepcopy(params) if params else {},
         }
@@ -133,7 +133,7 @@ def uninstall() -> None:
 class transport:
     """Wrap a real MCP transport so replay runs never start the server.
 
-        server = llmcassette.mcp.transport(stdio_client(StdioServerParameters(command="my-server")))
+        server = cassettekit.mcp.transport(stdio_client(StdioServerParameters(command="my-server")))
         async with Client(server) as client: ...
 
     While recording (or with no cassette) it enters the real transport.

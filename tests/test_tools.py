@@ -6,14 +6,14 @@ import dataclasses
 import anthropic
 import pytest
 
-import llmcassette
-from llmcassette import CassetteMismatchError, RecordedToolError, cassette
+import cassettekit
+from cassettekit import CassetteMismatchError, RecordedToolError, cassette
 from conftest import SECRET_KEY
 
 side_effects: list = []
 
 
-@llmcassette.tool
+@cassettekit.tool
 def issue_refund(order_id: str, amount: float = 10.0) -> dict:
     side_effects.append(order_id)
     return {"status": "refunded", "order_id": order_id, "amount": amount, "n": len(side_effects)}
@@ -45,7 +45,7 @@ def test_tool_with_new_args_is_a_mismatch(tmp_path):
 
 
 def test_tool_errors_are_replayed(tmp_path):
-    @llmcassette.tool(name="lookup")
+    @cassettekit.tool(name="lookup")
     def lookup(key: str) -> str:
         side_effects.append(key)
         raise KeyError(key)
@@ -63,7 +63,7 @@ def test_unrebuildable_error_becomes_recorded_tool_error(tmp_path):
         def __init__(self, a, b):
             super().__init__(f"{a}/{b}")
 
-    @llmcassette.tool
+    @cassettekit.tool
     def boom() -> None:
         raise Weird(1, 2)
 
@@ -82,7 +82,7 @@ def test_async_tool_and_custom_serialization(tmp_path):
         id: str
         total: float
 
-    @llmcassette.tool(dump=dataclasses.asdict, load=lambda d: Order(**d))
+    @cassettekit.tool(dump=dataclasses.asdict, load=lambda d: Order(**d))
     async def fetch_order(order_id: str) -> Order:
         side_effects.append(order_id)
         return Order(order_id, 42.0)
@@ -98,7 +98,7 @@ def test_async_tool_and_custom_serialization(tmp_path):
 
 def test_method_tool_ignores_self(tmp_path):
     class Db:
-        @llmcassette.tool
+        @cassettekit.tool
         def get(self, key: str) -> str:
             side_effects.append(key)
             return key.upper()

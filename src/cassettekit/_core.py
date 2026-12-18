@@ -125,7 +125,7 @@ class Cassette:
             raise CassetteError(f"cannot read cassette {self.path}: {exc}") from exc
         version = data.get("version", FORMAT_VERSION)
         if version > FORMAT_VERSION:
-            raise CassetteError(f"{self.path} has format version {version}; upgrade llmcassette")
+            raise CassetteError(f"{self.path} has format version {version}; upgrade cassettekit")
         for interaction in data.get("interactions") or []:
             self.interactions.append(interaction)
             self._keys.append(self._key_of(interaction))
@@ -183,7 +183,7 @@ class Cassette:
     def mismatch(self, interaction: dict) -> CassetteMismatchError:
         """Build (and remember) the error for a call that cannot be replayed or recorded."""
         wanted = self._describe(interaction)
-        lines = [f"llmcassette: no recording matches this {interaction['kind']} call in {self.path}", ""]
+        lines = [f"cassettekit: no recording matches this {interaction['kind']} call in {self.path}", ""]
         lines += ["  " + line for line in wanted.splitlines()[:40]]
 
         with self._lock:

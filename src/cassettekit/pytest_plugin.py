@@ -1,4 +1,4 @@
-"""pytest integration, loaded automatically once llmcassette is installed.
+"""pytest integration, loaded automatically once cassettekit is installed.
 
     @pytest.mark.cassette                    # tests/cassettes/<module>/<test>.yaml
     def test_agent(): ...
@@ -26,15 +26,15 @@ from .modes import RecordMode
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    group = parser.getgroup("llmcassette", "record and replay LLM and tool calls")
+    group = parser.getgroup("cassettekit", "record and replay LLM and tool calls")
     group.addoption(
         "--record-mode",
-        dest="llmcassette_record_mode",
+        dest="cassettekit_record_mode",
         default=None,
         choices=[m.value for m in RecordMode],
         help="once (default), none (default when CI is set), new_episodes, update or all.",
     )
-    parser.addini("llmcassette_dir", "Cassette folder next to each test module.", default="cassettes")
+    parser.addini("cassettekit_dir", "Cassette folder next to each test module.", default="cassettes")
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -42,7 +42,7 @@ def pytest_configure(config: pytest.Config) -> None:
         "markers",
         "cassette(path=None, **options): record/replay LLM and tool calls for this test.",
     )
-    modes.set_override(config.getoption("llmcassette_record_mode"))
+    modes.set_override(config.getoption("cassettekit_record_mode"))
     _cassette.written_paths.clear()
 
 
@@ -55,13 +55,13 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
     outcome = yield
     report = outcome.get_result()
     if report.when == "call" and report.failed:
-        item._llmcassette_call_failed = True  # type: ignore[attr-defined]
+        item._cassettekit_call_failed = True  # type: ignore[attr-defined]
 
 
 def pytest_terminal_summary(terminalreporter, exitstatus, config) -> None:
     paths = sorted({str(p) for p in _cassette.written_paths})
     if paths:
-        terminalreporter.write_sep("-", f"llmcassette: {len(paths)} cassette(s) written")
+        terminalreporter.write_sep("-", f"cassettekit: {len(paths)} cassette(s) written")
         for p in paths:
             terminalreporter.write_line(f"  {p}")
 
@@ -78,7 +78,7 @@ def _build(request: pytest.FixtureRequest, marker: Optional[pytest.Mark]) -> Cas
     options = dict(marker.kwargs) if marker else {}
     path = args[0] if args else options.pop("path", None)
     if path is None:
-        path = default_path(request.node, request.config.getini("llmcassette_dir"))
+        path = default_path(request.node, request.config.getini("cassettekit_dir"))
     else:
         path = Path(path)
         if not path.is_absolute():
@@ -88,16 +88,16 @@ def _build(request: pytest.FixtureRequest, marker: Optional[pytest.Mark]) -> Cas
 
 def _run(request: pytest.FixtureRequest, cas: Cassette) -> Iterator[Cassette]:
     cas._start()
-    request.node._llmcassette = cas
+    request.node._cassettekit = cas
     try:
         yield cas
     finally:
-        failed = getattr(request.node, "_llmcassette_call_failed", False)
+        failed = getattr(request.node, "_cassettekit_call_failed", False)
         cas._stop(raise_errors=not failed)
 
 
 @pytest.fixture(autouse=True)
-def _llmcassette_marker(request: pytest.FixtureRequest) -> Iterator[None]:
+def _cassettekit_marker(request: pytest.FixtureRequest) -> Iterator[None]:
     marker = request.node.get_closest_marker("cassette")
     if marker is None:
         yield
@@ -108,7 +108,7 @@ def _llmcassette_marker(request: pytest.FixtureRequest) -> Iterator[None]:
 @pytest.fixture
 def cassette(request: pytest.FixtureRequest) -> Iterator[Cassette]:
     """The test's cassette (from @pytest.mark.cassette, or a default one)."""
-    existing = getattr(request.node, "_llmcassette", None)
+    existing = getattr(request.node, "_cassettekit", None)
     if existing is not None:
         yield existing
         return
