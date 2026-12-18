@@ -1,13 +1,15 @@
 name: Release
 
-# Publishing a GitHub release uploads the package to PyPI through
-# Trusted Publishing: no API token is stored anywhere.
+# Publishing a GitHub release tagged v* uploads the Python package to PyPI
+# through Trusted Publishing: no API token is stored anywhere.
+# (Releases tagged js-v* publish the npm package; see release-npm.yml.)
 on:
   release:
     types: [published]
 
 jobs:
   build:
+    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
