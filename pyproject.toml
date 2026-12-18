@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llmcassette"
+version = "0.1.0"
+description = "Record and replay LLM and tool calls: fast, free, deterministic tests for AI agents."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Alexander Bedenko" }]
+keywords = ["llm", "agents", "testing", "pytest", "vcr", "anthropic", "openai", "mcp"]
+classifiers = [
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Testing",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=2"]
+dev = ["pytest>=7", "anthropic", "openai", "httpx", "mcp>=2"]
+
+[project.urls]
+Homepage = "https://github.com/alexander-bedenko/llmcassette"
+Issues = "https://github.com/alexander-bedenko/llmcassette/issues"
+
+[project.entry-points.pytest11]
+llmcassette = "llmcassette.pytest_plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llmcassette"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
